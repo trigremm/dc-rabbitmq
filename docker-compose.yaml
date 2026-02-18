@@ -1,14 +1,16 @@
-version: "3.8"
-
 services:
   rabbitmq:
-    image: rabbitmq:3-management
-    container_name: rabbitmq
+    image: rabbitmq:3-management  # latest: 4.2.4-management
     env_file:
       - .env
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    restart: always
     volumes:
-      - .docker_volumes/rabbitmq-data:/var/lib/rabbitmq
-      - .docker_volumes/rabbitmq-logs:/var/log/rabbitmq
+      - ./.docker_volumes/rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
